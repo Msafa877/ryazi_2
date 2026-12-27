@@ -16,6 +16,7 @@
   const modeBadge = document.getElementById('modeBadge');
   const chipsContainer = document.getElementById('chips');
   const contextEl = document.getElementById('contextInput');
+  const mathKeyboard = document.getElementById('mathKeyboard');
   const uploadZone = document.getElementById('uploadZone');
   const imageInput = document.getElementById('imageInput');
   const uploadPlaceholder = document.getElementById('uploadPlaceholder');
@@ -1547,6 +1548,49 @@
     handleSolve();
   }
 
+  function insertAtCursor(text, suffix) {
+    const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : inputEl.value.length;
+    const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : start;
+    const before = inputEl.value.slice(0, start);
+    const selected = inputEl.value.slice(start, end);
+    const after = inputEl.value.slice(end);
+
+    if (suffix) {
+      inputEl.value = before + text + selected + suffix + after;
+      const caret = start + text.length + selected.length;
+      inputEl.setSelectionRange(caret, caret);
+    } else {
+      inputEl.value = before + text + selected + after;
+      const caret = start + text.length;
+      inputEl.setSelectionRange(caret, caret);
+    }
+
+    inputEl.focus();
+  }
+
+  function handleKeyboardClick(e) {
+    const btn = e.target.closest('.kbd-key');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    if (action === 'backspace') {
+      const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : inputEl.value.length;
+      const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : start;
+      if (start !== end) {
+        inputEl.value = inputEl.value.slice(0, start) + inputEl.value.slice(end);
+        inputEl.setSelectionRange(start, start);
+      } else if (start > 0) {
+        inputEl.value = inputEl.value.slice(0, start - 1) + inputEl.value.slice(end);
+        inputEl.setSelectionRange(start - 1, start - 1);
+      }
+      inputEl.focus();
+      return;
+    }
+
+    const insert = btn.getAttribute('data-insert') || '';
+    const suffix = btn.getAttribute('data-suffix') || '';
+    insertAtCursor(insert, suffix);
+  }
+
   // ------------------------------------
   // Image upload & local OCR (Tesseract.js)
   // ------------------------------------
@@ -1720,6 +1764,7 @@
   clearBtn.addEventListener('click', handleClear);
   copyBtn.addEventListener('click', handleCopy);
   chipsContainer.addEventListener('click', handleChipClick);
+  mathKeyboard.addEventListener('click', handleKeyboardClick);
 
   // آپلود عکس (کلیک، کشیدن و رها کردن، و دکمه‌های پیش‌نمایش)
   uploadZone.addEventListener('click', function (e) {
